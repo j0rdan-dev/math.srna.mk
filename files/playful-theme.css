@@ -1,0 +1,49 @@
+@font-face {
+    font-family: "Shantell Sans";
+    src: url("../fonts/ShantellSans-Variable.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+}
+
+:root {
+    --font-playful: "Shantell Sans", "Comic Sans MS", "Segoe UI", sans-serif;
+    --pastel-mint: #ddf3e1;
+    --pastel-yellow: #fff0b9;
+    --pastel-peach: #ffe5d2;
+    --pastel-pink: #ffe1ed;
+    --pastel-lavender: #ece4ff;
+    --pastel-blue: #dff0ff;
+    --pencil: #597b69;
+    --drawn-radius: 26px 19px 28px 20px / 20px 28px 21px 27px;
+    --drawn-radius-small: 15px 11px 16px 12px / 12px 16px 11px 15px;
+}
+
+html {
+    font-variation-settings: "INFM" 30, "BNCE" 8;
+}
+
+body {
+    background-color: #fbfcff;
+    background-image: radial-gradient(#dce6ed 0.8px, transparent 0.8px);
+    background-size: 24px 24px;
+}
+
+:where(.grade-filter, .quiz-card, .question-card, body > .container) {
+    position: relative;
+}
+
+:where(.grade-filter, .quiz-card, .question-card, body > .container)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url("./sketch-border.svg") center / 100% 100% no-repeat;
+    opacity: 0.48;
+    pointer-events: none;
+}
+
+::selection {
+    background: #f8df9c;
+    color: #354b42;
+}

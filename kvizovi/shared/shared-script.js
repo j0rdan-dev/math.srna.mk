@@ -86,8 +86,8 @@ function doWhenIncorrect(i) {
 function outro(i) {
     setTimeout(() => {
         nextQuestion();
-        buttons[i].style.color = "#000";
-        buttons[i].style.backgroundColor = "rgba(0, 0, 0, 0.1)";
+        buttons[i].style.removeProperty("color");
+        buttons[i].style.removeProperty("background-color");
     }, 500);
 }
 
