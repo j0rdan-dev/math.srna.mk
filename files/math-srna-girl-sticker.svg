@@ -8,7 +8,7 @@
 
   <rect x="16" y="16" width="992" height="992" rx="56" fill="url(#bg)" stroke="#d8bba0" stroke-width="12"/>
 
-  <g transform="translate(95 52) scale(4.7)">
+  <g transform="translate(-121.235 -212.519) scale(6.7915)">
     <path d="M48 122 Q52 72 74 58 L76 138 Q56 138 48 122" fill="#d9b063" />
     <path d="M132 122 Q128 72 106 58 L104 138 Q124 138 132 122" fill="#d9b063" />
     <circle cx="90" cy="94" r="33" fill="#fae6d2" />
@@ -53,7 +53,7 @@
     <circle cx="90" cy="145" r="3" fill="#f4f3ff" />
   </g>
 
-  <text x="64" y="936" font-size="76" font-weight="800" font-family="'PT Sans', Arial, sans-serif" fill="#7f4d23">math.srna.mk</text>
+  <text x="64" y="1000" font-size="76" font-weight="800" font-family="'PT Sans', Arial, sans-serif" fill="#7f4d23">math.srna.mk</text>
 
   <g transform="translate(804 804) scale(5)">
     <rect x="-3" y="-3" width="39" height="39" rx="3" fill="#fff"/>
