@@ -6,7 +6,7 @@ let answer;
 let qNo = document.getElementById("Qno");
 let score = document.getElementById("score");
 let question = document.getElementById("question");
-let buttons = document.getElementsByTagName("button");
+let buttons = document.querySelectorAll(".answer-card button");
 let start = document.getElementById("start-btn");
 let fScore = document.getElementById("final-score");
 let correctAnswers = document.getElementById("correct-answers");
@@ -24,8 +24,22 @@ let operator = ['+', '-', '*', '/'];
 
 let t;
 let correctAnswersCount = 0;
+let answerPending = false;
+let answerTimeout;
+
+function resetAnswerFeedback() {
+    clearTimeout(answerTimeout);
+    QuizAnswerEffects.reset();
+    buttons.forEach(button => {
+        button.disabled = false;
+        button.style.removeProperty("color");
+        button.style.removeProperty("background-color");
+    });
+    answerPending = false;
+}
 
 function restart() {
+    resetAnswerFeedback();
     score.innerHTML = "0";
     qNo.innerHTML = "0";
     nextQuestion();
@@ -40,6 +54,7 @@ function restart() {
 }
 
 function whenFinished() {
+    resetAnswerFeedback();
     console.log("Finished.")
     gameBox.style.display = "none"
     startBox.style.display = "none";
@@ -57,38 +72,38 @@ function getScore() {
     // console.log(score.innerHTML);
 }
 
+function playAnswerSound(audio) {
+    if (!audio) return;
+    audio.currentTime = 0;
+    const playback = audio.play();
+    if (playback) playback.catch(() => {});
+}
+
 function doWhenCorrect(i) {
     buttons[i].style.color = "#fff";
     buttons[i].style.backgroundColor = "green";
-    if (audioSuccess != null)
-    {
-        audioSuccess.load();
-        audioSuccess.play();
-    }
+    playAnswerSound(audioSuccess);
     
     // increase correct answers count
     correctAnswersCount++;
     getScore();
+    return QuizAnswerEffects.play(buttons, buttons[i]);
 }
 
 function doWhenIncorrect(i) {
     buttons[i].style.color = "#fff";
     buttons[i].style.backgroundColor = "#fb3640";
 
-    if (audioFail != null)
-    {    
-        audioFail.load();
-        audioFail.play();
-    }
+    playAnswerSound(audioFail);
     // console.log("wrong");
 }
 
-function outro(i) {
-    setTimeout(() => {
+function outro(delay) {
+    buttons.forEach(button => { button.disabled = true; });
+    answerTimeout = setTimeout(() => {
+        resetAnswerFeedback();
         nextQuestion();
-        buttons[i].style.removeProperty("color");
-        buttons[i].style.removeProperty("background-color");
-    }, 500);
+    }, delay);
 }
 
 function timed() {
@@ -117,41 +132,19 @@ function timed_slow() {
     }, 100)
 }
 
-buttons[0].addEventListener('click', () => {
-    if (buttons[0].innerText == answer) {
-        doWhenCorrect(0);
-    } else {
-        doWhenIncorrect(0);
-    }
-    clearInterval(t);
-    outro(0);
-});
-buttons[1].addEventListener('click', () => {
-    if (buttons[1].innerText == answer) {
-        doWhenCorrect(1);
-    } else {
-        doWhenIncorrect(1);
-    }
-    clearInterval(t);
-    outro(1);
-});
-buttons[2].addEventListener('click', () => {
-    if (buttons[2].innerText == answer) {
-        doWhenCorrect(2);
-    } else {
-        doWhenIncorrect(2);;
-    }
-    clearInterval(t);
-    outro(2);
-});
-buttons[3].addEventListener('click', () => {
-    if (buttons[3].innerText == answer) {
-        doWhenCorrect(3);
-    } else {
-        doWhenIncorrect(3);
-    }
-    clearInterval(t);
-    outro(3);
+buttons.forEach((button, i) => {
+    button.addEventListener("click", () => {
+        if (answerPending) return;
+        answerPending = true;
+        clearInterval(t);
+        let delay = 500;
+        if (button.innerText == answer) {
+            delay = doWhenCorrect(i);
+        } else {
+            doWhenIncorrect(i);
+        }
+        outro(delay);
+    });
 });
 
 

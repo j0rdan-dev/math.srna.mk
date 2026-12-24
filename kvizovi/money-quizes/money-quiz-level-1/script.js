@@ -38,12 +38,14 @@ let productImage = document.getElementById("product");
 
 let t;
 let correctAnswersCount = 0;
+let answerPending = false;
+let answerTimeout;
 
 const moneyButtons = document.querySelectorAll("button");
 const minValue = 0;
 const maxValue = 20;
 
-function recalculate()
+function recalculate(selectedButton)
 {
     
     let total = parseInt(coinOne.innerHTML)
@@ -55,32 +57,30 @@ function recalculate()
 
     if (total == answer)
     {
+        answerPending = true;
+        const delay = QuizAnswerEffects.play(moneyButtons, selectedButton);
+        moneyButtons.forEach(button => { button.disabled = true; });
         if (thankYou != null)
         {
             thankYou.load();
             thankYou.play();
         }
-        nextQuestion();
+        answerTimeout = setTimeout(() => {
+            QuizAnswerEffects.reset();
+            answerPending = false;
+            nextQuestion();
+        }, delay);
     }
 }
 
 function startQuiz() {
-    // score.innerHTML = "0";
-    qNo.innerHTML = "0";
-    nextQuestion();
-
-    gameBox.style.display = "block"
-    startBox.style.display = "none";
-    endBox.style.display = "none";
-    // timer.style.display = "block";
-
-    // reset correct answers counter
-    correctAnswersCount = 0;
-
-    addEventListenersToButtons();
+    restart();
 }
 
 function restart() {
+    clearTimeout(answerTimeout);
+    QuizAnswerEffects.reset();
+    answerPending = false;
     // score.innerHTML = "0";
     qNo.innerHTML = "0";
     nextQuestion();
@@ -88,7 +88,6 @@ function restart() {
     gameBox.style.display = "block"
     startBox.style.display = "none";
     endBox.style.display = "none";
-    timer.style.display = "block";
 
     // reset correct answers counter
     correctAnswersCount = 0;
@@ -129,6 +128,7 @@ function addEventListenersToButtons() {
     console.log("Adding event listeners to buttons...");
     moneyButtons.forEach((button) => {
         button.addEventListener("click", (event) => {
+          if (answerPending) return;
           // 1. Get the clicked element
           const element = event.currentTarget;
           // 2. Get the parent
@@ -145,7 +145,6 @@ function addEventListenersToButtons() {
             : number - 1;
           numberContainer.textContent = newNumber;
           console.log(newNumber);
-          recalculate();
           // 6. Disable and enable buttons based on number value (and undim number)
           if (newNumber <= minValue) {
             decrement.disabled = true;
@@ -169,10 +168,13 @@ function addEventListenersToButtons() {
             coinChange.play();
           }
 
+          recalculate(element);
         });
       });
       
 }
+
+addEventListenersToButtons();
 
 function setNewProductImage() {
     var productImagePath = "./img/"+Math.floor((Math.random()*10))+"-product.jpg";
@@ -187,6 +189,7 @@ function nextQuestion() {
     // fScore.innerHTML = score.innerHTML;
     if (qNo.innerText == "10") {
         whenFinished();
+        return;
     }
     answer = Math.floor(Math.random() * 150)+1;
 
@@ -205,6 +208,11 @@ function resetButtonValues()
     coinFive.innerHTML = "0";
     coinTen.innerHTML = "0";
     currentAmount.innerHTML = "0";
+    document.querySelectorAll(".input-row").forEach(row => {
+        row.querySelector(".minus").disabled = true;
+        row.querySelector(".plus").disabled = false;
+        row.querySelector(".number").classList.add("dim");
+    });
 }
 
 function getOptions() {
